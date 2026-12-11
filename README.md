@@ -3,6 +3,8 @@
 Every new order in an online store (Shopify) is added by itself to a sales sheet
 (Google Sheets).
 
+![A customer buys, and the order shows up in the sheet](video/preview.png)
+
 - **The sheet is down?** Orders wait in line, saved to disk, and are tried again.
 - **The server restarts?** The line is still there.
 - **The store sends the same order twice?** It goes in once.
@@ -16,8 +18,12 @@ See it in action: [video/demo.mp4](video/demo.mp4)
 You need [Docker](https://docs.docker.com/get-docker/). No accounts, no keys.
 
 1. `docker compose up --build`
-2. Open <http://localhost:8102>: a made-up store, the status page and a local sheet.
-3. Place an order. Turn the sheet off, place three more, and turn it back on.
+2. Open <http://localhost:8102/controls>. It has links to three pages: a store where
+   you can buy something, the sales sheet and the owner's status page.
+3. Place an order and watch it reach the sheet. Then, on the first page, turn the
+   sheet off, place three more, and turn it back on.
+
+The store, Ollenby, is made up. So are its customers.
 
 `docker compose down -v` clears everything.
 
@@ -55,6 +61,7 @@ Python with FastAPI and SQLite.
 | `order_sync/worker.py` | Delivers the orders, oldest first |
 | `order_sync/sheets.py` | Writes to Google Sheets |
 | `demo/` | The made-up store and the local sheet |
+| `video/make.mjs` | Films the demo: says how at the top |
 
 To connect other programs, replace `shopify.py` or `sheets.py`.
 
@@ -71,3 +78,5 @@ To connect other programs, replace `shopify.py` or `sheets.py`.
 
 They cover signatures, duplicates, outages, restarts, lost answers and the columns.
 The Google Sheets code runs against simulated answers, not a real account.
+
+The photos are from Unsplash: see [CREDITS.md](CREDITS.md).

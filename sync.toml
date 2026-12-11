@@ -1,5 +1,8 @@
 # What gets copied, and where. Edit this file and restart: docker compose restart
 
+# The name at the top of the status page.
+title = "Ollenby orders"
+
 # If the sheet does not answer, try again after 3 seconds, then 5, 10... and
 # then every 5 minutes. After 300 tries (about a day) the order is marked in red
 # on the status page, until you press "Try again".
@@ -11,6 +14,7 @@ topic  = "orders/create"  # the store's notification
 label  = "{name}"         # how the status page calls each one
 tab    = "Orders"         # the tab of the sheet
 unique = "Order ID"       # the column that tells two orders apart
+show   = ["Customer", "Items", "Total", "Date"]  # what the status page shows
 
 # "Column in the sheet" = "{field in the store}"
 #   { number = ... }           saved as a number, so the sheet can add it up

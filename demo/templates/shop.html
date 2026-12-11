@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ollenby{% endblock %}</title>
+<style>
+  @font-face { font-family: Fraunces; src: url(/static/fraunces.woff2); font-weight: 500; }
+  :root { --paper: #faf6ef; --ink: #2c2520; --soft: #776b60; --clay: #a8482a; --line: #e6dccd; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.5 "Fira Sans", system-ui, sans-serif; }
+  h1, h2, h3, .logo { font-family: Fraunces, Georgia, serif; font-weight: 500; line-height: 1.12; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 34px; height: 72px; }
+  .logo { font-size: 28px; display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .logo svg { width: 26px; height: 30px; }
+  .top a:not(.logo):hover { color: var(--clay); }
+  .bag { background: var(--ink); color: #fff; border-radius: 99px; padding: 7px 17px; } .top .bag:hover { color: #fff; background: var(--clay); }
+  .button { font: inherit; font-weight: 500; display: inline-block; border: 0; border-radius: 99px; background: var(--clay); color: #fff; padding: 13px 28px; cursor: pointer; }
+  .button:hover { background: #8c3a20; }
+  footer { border-top: 1px solid var(--line); margin-top: 70px; padding: 26px 0; color: var(--soft); font-size: 15px; }
+  footer .wrap { display: flex; justify-content: space-between; }
+  {% block style %}{% endblock %}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><svg viewBox="0 0 26 30" fill="none" stroke="#a8482a" stroke-width="2.6" stroke-linecap="round"><path d="M2 28V13a11 11 0 0 1 22 0v15M8.5 28V14a4.5 4.5 0 0 1 9 0v14"/></svg>Ollenby</a>
+  <a href="/#shop">Shop</a><a href="/#about">Our story</a>
+  <a class="bag" href="/basket">Basket{% if count %} · {{ count }}{% endif %}</a>
+</div></header>
+{% block body %}{% endblock %}
+<footer><div class="wrap"><span>Ollenby. Good things for the table.</span><span>A sample store: nothing here is for sale.</span></div></footer>
+</html>

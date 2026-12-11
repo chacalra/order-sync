@@ -21,6 +21,7 @@ class Sync:
     tab: str
     unique: str
     columns: dict
+    show: tuple = ()  # the columns that the status page shows
 
     def row(self, data: dict) -> dict:
         """{"Column": value} for one order."""
@@ -43,6 +44,7 @@ class Sync:
 
 @dataclass(frozen=True)
 class Config:
+    title: str
     retry_after: list  # seconds; the last one repeats
     give_up_after: int  # tries
     syncs: dict  # by topic
@@ -75,12 +77,14 @@ def load(path) -> Config:
         # The unique column is compared as text with what the sheet already has.
         if not isinstance(sync.columns.get(sync.unique), str):
             raise ConfigError(f'sync.toml: unique = "{sync.unique}" must be one of the plain text columns')
+        if unknown := set(sync.show) - set(sync.columns):
+            raise ConfigError(f"sync.toml: show has columns that do not exist: {', '.join(unknown)}")
         if sync.topic in syncs:
             raise ConfigError(f"sync.toml: {sync.topic} appears twice")
         syncs[sync.topic] = sync
     if not syncs:
         raise ConfigError("sync.toml: there is no [[sync]] block")
-    return Config(retry_after, give_up_after, syncs)
+    return Config(raw.get("title", "Orders"), retry_after, give_up_after, syncs)
 
 
 def _value(rule, data):

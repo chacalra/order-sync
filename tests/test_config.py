@@ -65,6 +65,7 @@ def test_several_kinds_of_data(tmp_path):
 @pytest.mark.parametrize("text", [
     "", "x = ", GOOD.split("[[")[0], GOOD.replace("[1]", "[0]"), GOOD.replace("= 5", "= 0"),
     GOOD.replace('unique = "ID"', 'unique = "Other"'), GOOD.replace('tab = "Orders"', ""),
+    GOOD.replace('tab =', 'show = ["Nope"]\ntab ='),
     GOOD + '"X" = { money = "{total}" }', GOOD + GOOD.split("= 5")[1],
 ])
 def test_mistakes_in_the_file_stop_it_at_start(tmp_path, text):

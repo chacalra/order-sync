@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  :root { --paper: #f5f0e7; --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --sun: #f2b33d; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; position: relative; background: var(--paper); color: var(--ink); font-family: "Fira Sans", sans-serif; }
+  .blob { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; background: #dfe8f3; right: -260px; top: -180px; }
+  #caption { position: absolute; left: 32px; right: 32px; top: 0; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; letter-spacing: -.6px; }
+
+  .window { position: absolute; left: 32px; top: 80px; width: 1216px; height: 628px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 18px 50px rgba(22,36,58,.25); }
+  .chrome { height: 46px; background: #dde3eb; display: flex; align-items: flex-end; gap: 5px; padding: 0 14px; }
+  .chrome i { width: 12px; height: 12px; border-radius: 50%; background: #b5bfcc; margin: 0 2px 16px 0; } .chrome i:nth-child(3) { margin-right: 16px; }
+  .tab { height: 37px; padding: 0 20px; border-radius: 10px 10px 0 0; display: flex; align-items: center; font-size: 17px; color: var(--soft); cursor: default; }
+  .tab.on { background: #fff; color: var(--ink); font-weight: 600; }
+  .pane { position: absolute; left: 0; top: 46px; border: 0; background: #fff; transform-origin: 0 0; display: none; } .pane.on { display: block; }
+  iframe.pane { width: 1058px; height: 506px; transform: scale(1.15); } img.pane { width: 1216px; }
+
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; z-index: 9; pointer-events: none; transform-origin: 4px 3px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+
+  #end { position: absolute; inset: 0; z-index: 10; background: var(--ink); color: #fff; padding: 0 110px; display: none; flex-direction: column; justify-content: center; }
+  #end h1 { font-size: 66px; letter-spacing: -1.2px; line-height: 1.05; }
+  #end ul { list-style: none; padding: 0; margin: 40px 0 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 19px 40px; font-size: 28px; }
+  #end li::before { content: "✓"; color: var(--sun); font-weight: 700; margin-right: 15px; }
+  #end p { font-size: 34px; font-weight: 600; color: var(--sun); }
+  #end small { position: absolute; left: 110px; bottom: 40px; font-size: 21px; color: #a9b6c8; }
+</style>
+<div class="blob"></div>
+<div id="caption"></div>
+<div class="window">
+  <div class="chrome"><i></i><i></i><i></i>
+    <div class="tab on" data-pane="store">Ollenby</div><div class="tab" data-pane="status">Orders panel</div><div class="tab" data-pane="sheet">Sales sheet</div></div>
+  <iframe class="pane on" id="store"></iframe><iframe class="pane" id="status"></iframe><img class="pane" id="sheet">
+</div>
+<svg id="cursor" viewBox="0 0 30 36"><path d="M4 3v25l6.5-6 4.4 10 4.6-2-4.4-9.8 9-.7z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+<div id="end"><h1>Your apps.<br>Connected.</h1>
+  <ul><li>Copies new records by itself</li><li>Waits when an app is down</li><li>Checks for duplicates</li><li>A status page for you</li><li>Runs on your own server</li><li>Source code included</li></ul>
+  <p>Tell me which two apps you want to connect.</p><small>Sample project</small></div>
+<script>
+  document.querySelectorAll(".tab").forEach((tab) => tab.onclick = () => {
+    document.querySelectorAll(".tab, .pane").forEach((e) => e.classList.toggle("on", e === tab || e.id === tab.dataset.pane));
+  });
+</script>
+</html>

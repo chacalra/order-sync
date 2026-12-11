@@ -1,13 +1,16 @@
 """A small local sheet that answers like Google Sheets, and can be turned off."""
 
 import re
+from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
 
 from .saved import Saved
 
 router = APIRouter()
+templates = Jinja2Templates(Path(__file__).parent / "templates")
 saved = Saved("sheet.json", {"on": True, "lose_reply": False, "tabs": {}})
 
 
@@ -52,16 +55,17 @@ async def values(request: Request, path: str):
     return error(503, "Deadline exceeded.") if lost else {"updates": {"updatedRows": len(new)}}
 
 
-@router.post("/sheet/power")
 def power():
     saved.data["on"] = not saved.data["on"]
     saved.save()
-    return RedirectResponse("/sheet", 303)
 
 
-@router.post("/sheet/lose-reply")
 def lose_reply():
     """The next row is written, but the answer never gets back."""
     saved.data["lose_reply"] = True
     saved.save()
-    return RedirectResponse("/sheet", 303)
+
+
+@router.get("/sheet", response_class=HTMLResponse)
+def page(request: Request):
+    return templates.TemplateResponse(request, "sheet.html", {"on": saved.data["on"], "tabs": saved.data["tabs"]})

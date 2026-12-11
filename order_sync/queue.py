@@ -110,7 +110,7 @@ class Queue:
         """Newest first, but whatever is not delivered goes on top."""
         with self._db() as db:
             return db.execute(
-                """SELECT id, label, status, attempts, error, received_at, delivered_at FROM orders
+                """SELECT * FROM orders
                    ORDER BY CASE status WHEN 'failed' THEN 0 WHEN 'delivered' THEN 2 ELSE 1 END, id DESC LIMIT ?""",
                 (limit,),
             ).fetchall()

@@ -1,29 +1,55 @@
-{% extends "base.html" %}
-{% block title %}Demo sheet{% endblock %}
-{% block style %}
-  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; white-space: nowrap; }
-  th { background: #e3eaf3; font-weight: 600; } td.n { text-align: right; }
-  #power.on { background: var(--red); }
-  .wide { overflow-x: auto; min-height: 240px; } .off .wide { opacity: .35; }
-  .off .note { background: var(--ink); color: #fff; border-radius: 9px; padding: 9px 14px; margin-bottom: 12px; font-weight: 600; text-align: center; }
-  .empty { background: var(--paper); border-radius: 12px; padding: 26px; text-align: center; color: var(--soft); }
-  .minors { text-align: right; margin-top: 6px; }
-{% endblock %}
-{% block body %}
-<div class="{{ '' if on else 'off' }}">
-  <header><h1>Sales sheet <small>demo</small></h1>
-    <form method="post" action="/sheet/power"><button id="power" class="{{ 'on' if on }}">{{ "Turn the sheet off" if on else "Turn the sheet on" }}</button></form>
-  </header>
-  {% if not on %}<div class="note">The sheet is off</div>{% endif %}
-  {% for tab, rows in tabs.items() %}
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales sheet</title>
+<style>
+  :root { --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --line: #e3e8ef; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: var(--ink); font: 17px/1.4 "Fira Sans", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 20px 26px 16px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 24px; } header span { color: var(--soft); }
+  .wide { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { padding: 9px 18px; text-align: left; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+  th:first-child, td:first-child { padding-left: 26px; } th:last-child, td:last-child { border-right: 0; }
+  th { background: #eef2f8; color: var(--soft); font-weight: 600; font-size: 15px; } .n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.new td { background: #fff3cf; }
+  .away { height: 90vh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; color: var(--soft); font-size: 19px; }
+  .away b { font-size: 27px; color: var(--ink); }
+  .away i { width: 62px; height: 62px; border-radius: 50%; background: #fbe9e6; color: #b3372b; font: 700 32px/62px sans-serif; margin-bottom: 8px; }
+</style>
+<main>
+{% if not on %}
+  <div class="away"><i>!</i><b>The sheet is not responding</b>We will keep trying.</div>
+{% else %}
+  {% for tab, rows in tabs.items() if rows %}
+  <header><h1>{{ tab }}</h1><span>{{ rows|length - 1 }} rows</span></header>
   <div class="wide"><table>
-    {% for row in rows %}<tr>{% for cell in row %}
-      {% if rows[0] is sameas row %}<th>{{ cell }}</th>
-      {% elif cell is number %}<td class="n">{{ "%.2f" % cell }}</td>
-      {% else %}<td>{{ cell }}</td>{% endif %}
-    {% endfor %}</tr>{% endfor %}
+    <tr>{% for cell in rows[0] %}<th {% if rows[1:] and rows[1][loop.index0] is number %}class="n"{% endif %}>{{ cell }}</th>{% endfor %}</tr>
+    {% for row in rows[1:] %}
+    <tr class="row">{% for cell in row %}<td {% if cell is number %}class="n"{% endif %}>{{ "{:,.2f}".format(cell) if cell is number else cell }}</td>{% endfor %}</tr>
+    {% endfor %}
   </table></div>
-  {% else %}<div class="empty">Empty for now.</div>{% endfor %}
-  <div class="minors"><form method="post" action="/sheet/lose-reply"><button class="minor" id="lose">{{ "The next answer will get lost" if lose_reply else "Lose the next answer" }}</button></form></div>
-</div>
-{% endblock %}
+  {% else %}<div class="away">Nothing here yet.</div>{% endfor %}
+{% endif %}
+</main>
+<script>
+  // Keeps the page up to date, and marks the rows that have just arrived.
+  let seen = document.querySelectorAll(".row").length, firstNew = seen, arrived = 0;
+  async function refresh() {
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
+      const fresh = page.querySelector("main"), rows = [...fresh.querySelectorAll(".row")];
+      if (rows.length > seen) {
+        if (Date.now() - arrived > 8000) firstNew = seen;
+        arrived = Date.now();
+        seen = rows.length;
+      }
+      if (Date.now() - arrived < 8000) rows.slice(firstNew).forEach((r) => r.classList.add("new"));
+      document.querySelector("main").replaceWith(fresh);
+    } catch {}
+  }
+  setInterval(refresh, 1000);
+</script>
+</html>

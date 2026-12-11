@@ -2,63 +2,71 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orders to sheet</title>
+<title>{{ title }}</title>
 <style>
-  :root { --paper: #f5f0e7; --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --sun: #f2b33d; --red: #b3372b; --line: #e4ddd0; }
+  :root { --paper: #f4f6f9; --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --line: #e6ebf1; --ok: #1d7a4f; --wait: #94610a; --bad: #b3372b; }
   * { box-sizing: border-box; margin: 0; }
   body { background: var(--paper); color: var(--ink); font: 17px/1.4 "Fira Sans", system-ui, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 20px; }
-  .demo { background: var(--sun); text-align: center; font-size: 15px; font-weight: 500; padding: 5px 12px; }
-  header { display: flex; justify-content: space-between; align-items: center; min-height: 42px; margin-bottom: 14px; }
-  h1 { font-size: 24px; }
-  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-  .counts div { background: #fff; border-radius: 12px; padding: 12px 14px; }
-  .counts b { display: block; font-size: 34px; line-height: 1.1; }
-  .counts .on { color: #fff; } .counts .waiting.on { background: var(--sun); color: var(--ink); } .counts .failed.on { background: var(--red); }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
-  td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; } tr:first-child td { border: 0; }
-  td:last-child { text-align: right; }
-  small { display: block; color: var(--soft); font-size: 15px; }
-  .tag { font-weight: 600; white-space: nowrap; } .tag.delivered { color: var(--blue); } .tag.failed { color: var(--red); } .tag.waiting { color: #8a5a00; }
-  button { font: inherit; font-weight: 600; color: #fff; background: var(--blue); border: 0; border-radius: 9px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
-  td button { padding: 4px 10px; font-size: 15px; }
-  .empty { background: #fff; border-radius: 12px; padding: 26px; text-align: center; color: var(--soft); }
+  .bar { background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 max(24px, calc((100vw - 1080px) / 2)); }
+  .bar svg { width: 34px; height: 34px; } .bar h1 { font-size: 20px; margin-right: auto; }
+  main, footer { max-width: 1128px; margin: 0 auto; padding: 22px 24px; }
+  footer { color: var(--soft); font-size: 14px; }
+  .pill { font-weight: 600; font-size: 15px; border-radius: 99px; padding: 5px 13px; white-space: nowrap; }
+  .pill::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; margin-right: 8px; }
+  .delivered { color: var(--ok); background: #e5f3ec; } .waiting { color: var(--wait); background: #fdf0d3; } .failed { color: var(--bad); background: #fbe9e6; }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .counts div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; color: var(--soft); }
+  .counts b { display: block; font-size: 34px; line-height: 1.15; color: var(--ink); }
+  .counts .waiting { color: var(--wait); background: #fdf0d3; border-color: #f0d391; } .counts .failed { color: var(--bad); background: #fbe9e6; border-color: #efc4bd; }
+  .counts .on b { color: inherit; }
+  .list { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .head { display: flex; justify-content: space-between; align-items: center; min-height: 62px; padding: 10px 20px; } h2 { font-size: 19px; }
+  .wide { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 20px; border-top: 1px solid var(--line); } td { white-space: nowrap; }
+  td.text { white-space: normal; } td.why { border: 0; padding-top: 0; color: var(--soft); font-size: 15px; white-space: normal; }
+  th { color: var(--soft); font-size: 15px; font-weight: 500; padding: 8px 20px; } .n { text-align: right; font-variant-numeric: tabular-nums; }
+  button { font: inherit; font-weight: 600; font-size: 16px; color: #fff; background: var(--blue); border: 0; border-radius: 9px; padding: 8px 15px; cursor: pointer; white-space: nowrap; }
+  td button { padding: 4px 11px; font-size: 15px; }
+  .empty { padding: 34px; text-align: center; color: var(--soft); border-top: 1px solid var(--line); }
 </style>
-{% if demo %}<div class="demo">Demo: {{ demo }}</div>{% endif %}
+<div class="bar">
+  <svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#1f5aa8"/><path d="M9 13h13l-4-4M25 21H12l4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>{{ title }}</h1>
+</div>
 <main>
-  <header><h1>Orders to sheet</h1>
-    {% if counts.waiting or counts.failed %}<form method="post" action="/retry"><button id="retry">Try again now</button></form>{% endif %}
-  </header>
   <div class="counts">
     <div><b>{{ counts.received }}</b>Received</div>
-    <div class="delivered"><b>{{ counts.delivered }}</b>Delivered</div>
-    <div class="waiting {{ 'on' if counts.waiting }}"><b>{{ counts.waiting }}</b>Waiting</div>
-    <div class="failed {{ 'on' if counts.failed }}"><b>{{ counts.failed }}</b>With error</div>
+    <div><b>{{ counts.delivered }}</b>Delivered</div>
+    <div class="{{ 'on waiting' if counts.waiting }}"><b>{{ counts.waiting }}</b>Waiting</div>
+    <div class="{{ 'on failed' if counts.failed }}"><b>{{ counts.failed }}</b>Need attention</div>
   </div>
-  {% if orders %}
-  <table>
-    {% for o in orders %}
-    {% set status = "waiting" if o.status == "sending" else o.status %}
-    <tr>
-      <td><b>{{ o.label }}</b><small><time data-t="{{ o.received_at }}"></time></small></td>
-      <td><span class="tag {{ status }}">{{ {"delivered": "✓ Delivered", "waiting": "Waiting", "failed": "Error"}[status] }}</span>
-        {% if o.error %}<small>{{ o.error }}</small>{% endif %}</td>
-      <td>{% if status == "failed" %}<form method="post" action="/retry/{{ o.id }}"><button>Try again</button></form>{% endif %}</td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}<div class="empty">No orders yet.</div>{% endif %}
+  <div class="list">
+    <div class="head"><h2>Latest</h2>{% if counts.waiting or counts.failed %}<form method="post" action="/retry"><button id="retry">Try again now</button></form>{% endif %}</div>
+    {% if orders %}
+    <div class="wide"><table>
+      <tr><th></th>{% for name in columns %}<th {% if name in numbers %}class="n"{% endif %}>{{ name }}</th>{% endfor %}<th>Status</th></tr>
+      {% for o in orders %}
+      {% set status = "waiting" if o.status == "sending" else o.status %}
+      <tr>
+        <td><b>{{ o.label }}</b></td>
+        {% for cell in o.cells %}<td class="{{ 'n' if cell is number else 'text' if cell|length > 20 }}">{{ "{:,.2f}".format(cell) if cell is number else cell }}</td>{% endfor %}
+        <td><span class="pill {{ status }}">{{ {"delivered": "Delivered", "waiting": "Waiting", "failed": "Error"}[status] }}</span></td>
+      </tr>
+      {% if o.error %}<tr><td></td><td class="why" colspan="{{ columns|length }}" style="border:0">{{ o.error }}</td><td class="why">{% if status == "failed" %}<form method="post" action="/retry/{{ o.id }}"><button>Try again</button></form>{% endif %}</td></tr>{% endif %}
+      {% endfor %}
+    </table></div>
+    {% else %}<div class="empty">Nothing yet.</div>{% endif %}
+  </div>
 </main>
+{% if demo %}<footer>Sample data: {{ demo }}.</footer>{% endif %}
 <script>
-  const times = () => document.querySelectorAll("time").forEach((t) =>
-    t.textContent = new Date(t.dataset.t * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
-  times();
   // Keeps the page up to date.
   setInterval(async () => {
     try {
       const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
       const fresh = page.querySelector("main");
-      if (fresh) { document.querySelector("main").replaceWith(fresh); times(); }
+      if (fresh) document.querySelector("main").replaceWith(fresh);
     } catch {}
   }, 2000);
 </script>

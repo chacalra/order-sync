@@ -35,7 +35,7 @@ def build():
 
     if not env["SHOPIFY_WEBHOOK_SECRET"]:
         env["SHOPIFY_WEBHOOK_SECRET"] = DEMO_SECRET
-        demo.append("made-up store")
+        demo.append("a made-up store")
     if env["GOOGLE_SHEET_ID"]:
         try:
             sheet = sheets.google(env["GOOGLE_KEY_FILE"], env["GOOGLE_SHEET_ID"])
@@ -43,7 +43,7 @@ def build():
             raise config.ConfigError(f"Cannot read Google's key file ({env['GOOGLE_KEY_FILE']}): {e}") from e
     else:
         sheet = sheets.Sheet(requests.Session(), "demo", env["DEMO_SHEET_URL"], settle_seconds=3)
-        demo.append("local sheet")
+        demo.append("a local sheet")
 
     settings = config.load(os.environ.get("SYNC_FILE", "sync.toml"))
     database = Path(os.environ.get("DATABASE_FILE", "data/orders.db"))

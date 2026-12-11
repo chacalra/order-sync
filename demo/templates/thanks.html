@@ -1,0 +1,16 @@
+{% extends "shop.html" %}
+{% block title %}Thank you · Ollenby{% endblock %}
+{% block style %}
+  .box { max-width: 560px; margin: 46px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 38px 44px; }
+  .tick { width: 54px; height: 54px; border-radius: 50%; background: #e7efe2; color: #44703b; font-size: 27px; display: grid; place-items: center; margin-bottom: 16px; }
+  h1 { font-size: 40px; } .box > p { color: var(--soft); font-size: 19px; margin: 8px 0 22px; }
+  .row { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .row:last-child { font-weight: 600; }
+{% endblock %}
+{% block body %}
+<main class="wrap"><div class="box">
+  <div class="tick">✓</div>
+  <h1>Thank you, {{ order.customer.first_name }}</h1><p>Order {{ order.name }} is confirmed.</p>
+  {% for i in order.line_items %}<div class="row"><span>{{ i.quantity }} × {{ i.title }}</span><span>${{ "%d" % (i.quantity * i.price|float) }}</span></div>{% endfor %}
+  <div class="row"><span>Total</span><span>${{ "%d" % order.total_price|float }}</span></div>
+</div></main>
+{% endblock %}

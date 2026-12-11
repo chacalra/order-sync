@@ -1,4 +1,4 @@
-# The demo: docker compose up --build, then open http://localhost:8102
+# The demo: docker compose up --build, then open http://localhost:8102/controls
 # For real use, see compose.live.yaml.
 services:
   connector:

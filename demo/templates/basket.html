@@ -1,0 +1,42 @@
+{% extends "shop.html" %}
+{% block title %}Your basket · Ollenby{% endblock %}
+{% block style %}
+  h1 { font-size: 38px; margin: 24px 0 16px; }
+  .two { display: grid; grid-template-columns: 1fr 400px; gap: 56px; align-items: start; }
+  .line { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .line img { width: 86px; height: 86px; object-fit: cover; border-radius: 8px; background: #fff; }
+  .line h3 { font-size: 21px; } .line > div { flex: 1; color: var(--soft); } .line h3 { color: var(--ink); }
+  .line button { font: inherit; font-size: 15px; color: var(--soft); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 16px; font-size: 20px; font-weight: 600; }
+  .pay { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; }
+  .pay h2 { font-size: 24px; margin-bottom: 14px; }
+  label { display: block; font-size: 15px; color: var(--soft); margin-bottom: 12px; }
+  input { width: 100%; font: inherit; color: var(--ink); padding: 10px 13px; margin-top: 3px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--paper); }
+  input:focus { outline: 0; border-color: var(--clay); }
+  .pay .button { width: 100%; margin-top: 6px; } .pay p { text-align: center; font-size: 15px; color: var(--soft); margin-top: 10px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block body %}
+<main class="wrap">
+  <h1>Your basket</h1>
+  {% if items %}
+  <div class="two">
+    <div>
+      {% for i in items %}
+      <div class="line"><img src="/static/photos/{{ i.slug }}.jpg" alt="">
+        <div><h3>{{ i.title }}</h3>{{ i.quantity }} × ${{ i.price }} <form method="post" action="/basket/{{ i.slug }}/remove"><button>Remove</button></form></div>
+        <b>${{ i.quantity * i.price }}</b></div>
+      {% endfor %}
+      <div class="total"><span>Total</span><span>${{ total }}</span></div>
+    </div>
+    <form class="pay" method="post" action="/checkout" autocomplete="off">
+      <h2>Your details</h2>
+      <label>Name<input name="name" required maxlength="60"></label>
+      <label>Email<input name="email" type="email" required maxlength="80"></label>
+      <button class="button" id="buy">Place order · ${{ total }}</button>
+      <p>Pay on delivery</p>
+    </form>
+  </div>
+  {% else %}<p>It's empty for now. <a href="/#shop"><u>See the collection</u></a></p>{% endif %}
+</main>
+{% endblock %}

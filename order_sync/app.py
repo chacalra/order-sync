@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 
-from .config import Config
+from .config import Config, RowError
 from .queue import Queue
 from .shopify import signature_ok
 from .worker import Worker
@@ -57,6 +57,8 @@ def create_app(config: Config, queue: Queue, worker: Worker, store_secret: str, 
 
     # --- The owner's page
 
+    columns = list(dict.fromkeys(name for sync in config.syncs.values() for name in sync.show))
+
     def owner(request: Request, login: HTTPBasicCredentials | None = Depends(HTTPBasic(auto_error=False))):
         if password and not (login and secrets.compare_digest(login.password.encode(), password.encode())):
             raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
@@ -64,11 +66,22 @@ def create_app(config: Config, queue: Queue, worker: Worker, store_secret: str, 
         if request.method == "POST" and request.headers.get("sec-fetch-site", "none") not in ("same-origin", "none"):
             raise HTTPException(403)
 
+    def cells(order) -> list:
+        sync = config.syncs.get(order["topic"])
+        try:
+            row = sync.row(json.loads(order["body"]))
+        except (RowError, AttributeError):  # a strange order, or one no longer in sync.toml
+            return [""] * len(columns)
+        return [row.get(name, "") for name in columns]
+
     @app.get("/", response_class=HTMLResponse, dependencies=[Depends(owner)])
     def status(request: Request):
-        return templates.TemplateResponse(
-            request, "status.html", {"counts": queue.counts(), "orders": queue.latest(), "demo": demo}
-        )
+        orders = [dict(o) | {"cells": cells(o)} for o in queue.latest()]
+        numbers = {name for o in orders for name, cell in zip(columns, o["cells"]) if isinstance(cell, float)}
+        return templates.TemplateResponse(request, "status.html", {
+            "title": config.title, "counts": queue.counts(), "orders": orders,
+            "columns": columns, "numbers": numbers, "demo": demo,
+        })
 
     @app.post("/retry", dependencies=[Depends(owner)])
     def retry_all():
