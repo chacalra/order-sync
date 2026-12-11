@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Demo store{% endblock %}
+{% block style %}
+  .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .products div { background: var(--paper); border-radius: 12px; padding: 14px; text-align: center; }
+  .products b { display: block; }
+  #order { width: 100%; font-size: 20px; padding: 13px; }
+  .minors { text-align: center; margin: 6px 0 12px; } .minors form { display: inline; }
+  td { border-top: 1px solid var(--line); padding: 6px 2px; } td:last-child { text-align: right; color: var(--soft); }
+{% endblock %}
+{% block body %}
+  <header><h1>Online store <small>demo</small></h1></header>
+  <div class="products">{% for name, price in products %}<div><b>{{ name }}</b>${{ price }}</div>{% endfor %}</div>
+  <form method="post" action="/store/order"><button id="order">Place an order</button></form>
+  <div class="minors">
+    <form method="post" action="/store/repeat"><button class="minor" id="repeat">Send the last one again</button></form>
+    <form method="post" action="/store/fake"><button class="minor" id="fake">Send a fake order</button></form>
+  </div>
+  <table>{% for what, answer in log %}<tr><td>{{ what }}</td><td>{{ answer }}</td></tr>{% endfor %}</table>
+{% endblock %}

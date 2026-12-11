@@ -1,0 +1,27 @@
+# For real use, on a server with a domain:
+#   docker compose -f compose.live.yaml up -d --build
+services:
+  connector:
+    build: .
+    environment:
+      MODE: live
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET}
+      GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID}
+      GOOGLE_KEY_FILE: /secrets/google-key.json
+      STATUS_PASSWORD: ${STATUS_PASSWORD}
+    volumes:
+      - ./sync.toml:/app/sync.toml:ro
+      - ./secrets:/secrets:ro
+      - orders:/data
+    restart: unless-stopped
+
+  https: # Caddy: gets the HTTPS certificate by itself
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to connector:8000
+    ports: ["80:80", "443:443"]
+    volumes: [certificates:/data]
+    restart: unless-stopped
+
+volumes:
+  orders:
+  certificates:

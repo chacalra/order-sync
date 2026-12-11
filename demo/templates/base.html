@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<style>
+  :root { --paper: #f5f0e7; --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --sun: #f2b33d; --red: #b3372b; --line: #e4ddd0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: var(--ink); font: 17px/1.4 "Fira Sans", system-ui, sans-serif; }
+  main { padding: 18px 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 42px; margin-bottom: 12px; }
+  h1 { font-size: 22px; }
+  small { color: var(--soft); font-size: 15px; font-weight: 400; }
+  button { font: inherit; font-weight: 600; color: #fff; background: var(--blue); border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; }
+  button.minor { background: none; color: var(--blue); padding: 4px 8px; font-size: 15px; font-weight: 500; text-decoration: underline; }
+  table { width: 100%; border-collapse: collapse; }
+  {% block style %}{% endblock %}
+</style>
+<main>{% block body %}{% endblock %}</main>
+<script>
+  setInterval(async () => {
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
+      const fresh = page.querySelector("main");
+      if (fresh) document.querySelector("main").replaceWith(fresh);
+    } catch {}
+  }, 1000);
+</script>
+</html>

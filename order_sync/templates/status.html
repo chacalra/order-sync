@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders to sheet</title>
+<style>
+  :root { --paper: #f5f0e7; --ink: #16243a; --soft: #5b6779; --blue: #1f5aa8; --sun: #f2b33d; --red: #b3372b; --line: #e4ddd0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.4 "Fira Sans", system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  .demo { background: var(--sun); text-align: center; font-size: 15px; font-weight: 500; padding: 5px 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; min-height: 42px; margin-bottom: 14px; }
+  h1 { font-size: 24px; }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .counts div { background: #fff; border-radius: 12px; padding: 12px 14px; }
+  .counts b { display: block; font-size: 34px; line-height: 1.1; }
+  .counts .on { color: #fff; } .counts .waiting.on { background: var(--sun); color: var(--ink); } .counts .failed.on { background: var(--red); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+  td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; } tr:first-child td { border: 0; }
+  td:last-child { text-align: right; }
+  small { display: block; color: var(--soft); font-size: 15px; }
+  .tag { font-weight: 600; white-space: nowrap; } .tag.delivered { color: var(--blue); } .tag.failed { color: var(--red); } .tag.waiting { color: #8a5a00; }
+  button { font: inherit; font-weight: 600; color: #fff; background: var(--blue); border: 0; border-radius: 9px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  td button { padding: 4px 10px; font-size: 15px; }
+  .empty { background: #fff; border-radius: 12px; padding: 26px; text-align: center; color: var(--soft); }
+</style>
+{% if demo %}<div class="demo">Demo: {{ demo }}</div>{% endif %}
+<main>
+  <header><h1>Orders to sheet</h1>
+    {% if counts.waiting or counts.failed %}<form method="post" action="/retry"><button id="retry">Try again now</button></form>{% endif %}
+  </header>
+  <div class="counts">
+    <div><b>{{ counts.received }}</b>Received</div>
+    <div class="delivered"><b>{{ counts.delivered }}</b>Delivered</div>
+    <div class="waiting {{ 'on' if counts.waiting }}"><b>{{ counts.waiting }}</b>Waiting</div>
+    <div class="failed {{ 'on' if counts.failed }}"><b>{{ counts.failed }}</b>With error</div>
+  </div>
+  {% if orders %}
+  <table>
+    {% for o in orders %}
+    {% set status = "waiting" if o.status == "sending" else o.status %}
+    <tr>
+      <td><b>{{ o.label }}</b><small><time data-t="{{ o.received_at }}"></time></small></td>
+      <td><span class="tag {{ status }}">{{ {"delivered": "✓ Delivered", "waiting": "Waiting", "failed": "Error"}[status] }}</span>
+        {% if o.error %}<small>{{ o.error }}</small>{% endif %}</td>
+      <td>{% if status == "failed" %}<form method="post" action="/retry/{{ o.id }}"><button>Try again</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">No orders yet.</div>{% endif %}
+</main>
+<script>
+  const times = () => document.querySelectorAll("time").forEach((t) =>
+    t.textContent = new Date(t.dataset.t * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
+  times();
+  // Keeps the page up to date.
+  setInterval(async () => {
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
+      const fresh = page.querySelector("main");
+      if (fresh) { document.querySelector("main").replaceWith(fresh); times(); }
+    } catch {}
+  }, 2000);
+</script>
+</html>

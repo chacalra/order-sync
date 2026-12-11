@@ -1,0 +1,8 @@
+{
+  "name": "order-sync-video",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.2.2",
+  "scripts": { "video": "node render.mjs" },
+  "dependencies": { "playwright-core": "1.65.2" }
+}

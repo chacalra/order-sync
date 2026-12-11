@@ -1,0 +1,25 @@
+# What gets copied, and where. Edit this file and restart: docker compose restart
+
+# If the sheet does not answer, try again after 3 seconds, then 5, 10... and
+# then every 5 minutes. After 300 tries (about a day) the order is marked in red
+# on the status page, until you press "Try again".
+retry_after_seconds = [3, 5, 10, 30, 60, 300]
+give_up_after_tries = 300
+
+[[sync]]
+topic  = "orders/create"  # the store's notification
+label  = "{name}"         # how the status page calls each one
+tab    = "Orders"         # the tab of the sheet
+unique = "Order ID"       # the column that tells two orders apart
+
+# "Column in the sheet" = "{field in the store}"
+#   { number = ... }           saved as a number, so the sheet can add it up
+#   { date = ... }             saved as 2026-12-31 19:00
+#   { list = ..., each = ... } for fields with several items
+[sync.columns]
+"Order"    = "{name}"
+"Customer" = "{customer.first_name} {customer.last_name}"
+"Items"    = { list = "line_items", each = "{quantity} x {title}" }
+"Total"    = { number = "{total_price}" }
+"Date"     = { date = "{created_at}" }
+"Order ID" = "{id}"

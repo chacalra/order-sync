@@ -1,0 +1,33 @@
+# The demo: docker compose up --build, then open http://localhost:8102
+# For real use, see compose.live.yaml.
+services:
+  connector:
+    build: .
+    image: order-sync
+    environment:
+      MODE: demo
+      DEMO_SHEET_URL: http://demo:8000
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET:-}
+      GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID:-}
+      GOOGLE_KEY_FILE: /secrets/google-key.json
+    ports: ["127.0.0.1:8101:8000"]
+    volumes:
+      - ./sync.toml:/app/sync.toml:ro
+      - ./secrets:/secrets:ro
+      - orders:/data
+    restart: unless-stopped
+
+  demo: # a made-up store and a local sheet
+    image: order-sync
+    depends_on: [connector]
+    command: uvicorn demo.app:app --host 0.0.0.0 --port 8000
+    environment:
+      CONNECTOR_URL: http://connector:8000
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET:-}
+    ports: ["127.0.0.1:8102:8000"]
+    volumes: [demo:/data]
+    restart: unless-stopped
+
+volumes:
+  orders:
+  demo:

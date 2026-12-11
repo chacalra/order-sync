@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Demo sheet{% endblock %}
+{% block style %}
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; white-space: nowrap; }
+  th { background: #e3eaf3; font-weight: 600; } td.n { text-align: right; }
+  #power.on { background: var(--red); }
+  .wide { overflow-x: auto; min-height: 240px; } .off .wide { opacity: .35; }
+  .off .note { background: var(--ink); color: #fff; border-radius: 9px; padding: 9px 14px; margin-bottom: 12px; font-weight: 600; text-align: center; }
+  .empty { background: var(--paper); border-radius: 12px; padding: 26px; text-align: center; color: var(--soft); }
+  .minors { text-align: right; margin-top: 6px; }
+{% endblock %}
+{% block body %}
+<div class="{{ '' if on else 'off' }}">
+  <header><h1>Sales sheet <small>demo</small></h1>
+    <form method="post" action="/sheet/power"><button id="power" class="{{ 'on' if on }}">{{ "Turn the sheet off" if on else "Turn the sheet on" }}</button></form>
+  </header>
+  {% if not on %}<div class="note">The sheet is off</div>{% endif %}
+  {% for tab, rows in tabs.items() %}
+  <div class="wide"><table>
+    {% for row in rows %}<tr>{% for cell in row %}
+      {% if rows[0] is sameas row %}<th>{{ cell }}</th>
+      {% elif cell is number %}<td class="n">{{ "%.2f" % cell }}</td>
+      {% else %}<td>{{ cell }}</td>{% endif %}
+    {% endfor %}</tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">Empty for now.</div>{% endfor %}
+  <div class="minors"><form method="post" action="/sheet/lose-reply"><button class="minor" id="lose">{{ "The next answer will get lost" if lose_reply else "Lose the next answer" }}</button></form></div>
+</div>
+{% endblock %}

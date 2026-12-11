@@ -1,0 +1,7 @@
+*
+!order_sync
+!demo
+!pyproject.toml
+!uv.lock
+!sync.toml
+**/__pycache__

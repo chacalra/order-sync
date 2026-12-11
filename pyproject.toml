@@ -1,0 +1,19 @@
+[project]
+name = "order-sync"
+version = "1.0.0"
+description = "Copies new orders from an online store into a sales sheet."
+requires-python = ">=3.13"
+dependencies = ["fastapi>=0.165", "uvicorn", "jinja2", "requests", "google-auth"]
+
+[dependency-groups]
+dev = ["pytest", "httpx"]
+
+[tool.uv]
+package = false
+# Skip versions published in the last week: new releases are the risky ones.
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:starlette.*", "ignore:Using .httpx", "ignore:You should not use the .timeout"]
